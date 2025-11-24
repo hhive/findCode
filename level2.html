@@ -47,6 +47,27 @@
         .star { font-size: 24px; color: #e2e8f0; cursor: pointer; transition: color 0.2s; }
         .star.active { color: #f6e05e; }
         .final-actions { display: flex; justify-content: center; margin-top: 20px; }
+        
+        /* 恭喜信息栏样式 */
+        .congrats {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #66bb6a, #81c784);
+            color: white;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .congrats h2 {
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .congrats p {
+            margin: 10px 0;
+            font-size: 16px;
+        }
     </style>
 </head>
 <body>
@@ -63,8 +84,11 @@
         <section class="section">
             <h2>探究者：观察编码，同桌交流编码是用什么来表示的？</h2>
             <div class="grid" id="cards"></div>
-            <div class="actions">
-                <button class="btn btn-primary" id="submit-all">提交答案</button>
+            
+            <div class="congrats" id="congrats-message" style="display: none;">
+                <h2>恭喜你！</h2>
+                <p>你已成功完成编码方式的识别任务！</p>
+                <p>想一想：不同编码采用了哪些不同的表示方式？</p>
             </div>
             
                 </div>
@@ -110,7 +134,7 @@
     <script>
         // 返回上一关（第一关第2页）
         document.getElementById('back').addEventListener('click', function(){
-            window.location.href = 'level2.html';
+            window.location.href = 'level1_page2.html';
         });
 
         // 题目数据：图片 + 正确答案（支持多个，顺序无关）
@@ -135,9 +159,15 @@
         };
 
         const cardsEl = document.getElementById('cards');
-        const submitAllBtn = document.getElementById('submit-all');
         const enterNextBtn = document.getElementById('enter-next');
         const enterNextBottomBtn = document.getElementById('enter-next-bottom');
+
+        function clearSavedAnswers() {
+            // 清除所有保存的答案
+            items.forEach(item => {
+                localStorage.removeItem(`level2_item_answers_${item.id}`);
+            });
+        }
 
         function render(){
             cardsEl.innerHTML = '';
@@ -157,8 +187,8 @@
                 optionsContainer.className = 'options-container';
                 optionsContainer.style.marginTop = '10px';
 
-                // 从 localStorage 加载已保存的答案
-                const savedAnswers = JSON.parse(localStorage.getItem(`level2_item_answers_${item.id}`) || '[]');
+                // 不再从 localStorage 加载已保存的答案，每次进入都重新开始
+                const savedAnswers = [];
 
                 // 为每个可能的选项创建复选框
                 allOptions.forEach(option => {
@@ -192,6 +222,7 @@
                         const currentSelections = getSelectedOptions(item.id);
                         localStorage.setItem(`level2_item_answers_${item.id}`, JSON.stringify(currentSelections));
                         validateOne(item.id);
+                        validateAll();  // 自动验证所有答案
                     });
                 });
 
@@ -259,9 +290,16 @@
         function validateAll(){
             const allCorrect = items.every(i => isCorrect(i.id));
             setNextEnabled(allCorrect);
+            
+            // 显示或隐藏恭喜信息栏
+            const congratsMessage = document.getElementById('congrats-message');
+            if (allCorrect && congratsMessage) {
+                congratsMessage.style.display = 'block';
+            } else if (congratsMessage) {
+                congratsMessage.style.display = 'none';
+            }
         }
 
-        submitAllBtn.addEventListener('click', validateAll);
         enterNextBtn.addEventListener('click', function(){
             if (this.classList.contains('btn-disabled')) return;
             window.location.href = 'level3.html';
@@ -273,6 +311,7 @@
         });
 
         document.addEventListener('DOMContentLoaded', function(){
+            clearSavedAnswers();  // 清除之前保存的答案
             render();
             // 初始化星级评价
             initStarEvaluation('eval-stars-find', 'level2_eval_find');

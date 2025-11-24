@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>从数据到编码 - 校园编码发现游戏</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        
+        body {
+            background-color: #f0f7ff;
+            color: #333;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #4a90e2, #63b3ed);
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        .game-area {
+            display: block;
+            padding: 20px;
+        }
+        
+        .campus-container {
+            width: 100%;
+            min-width: 300px;
+            position: relative;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            background-color: #f8fafc;
+            height: 600px;
+            min-height: 500px;
+            margin: 0 auto;
+        }
+        
+        .campus-background {
+            width: 100%;
+            height: 100%;
+            background: url('https://lf-code-agent.coze.cn/obj/x-ai-cn/279402018306/attachment/1_20251009082106.jpg') no-repeat center center;
+            background-size: cover;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 校园建筑和地标 */
+        .building {
+            position: absolute;
+            background-color: #a0aec0;
+            border: 2px solid #4a5568;
+        }
+        
+        .building-1 {
+            width: 200px;
+            height: 150px;
+            top: 100px;
+            left: 100px;
+        }
+        
+        .building-2 {
+            width: 150px;
+            height: 100px;
+            top: 150px;
+            left: 400px;
+        }
+        
+        .building-3 {
+            width: 200px;
+            height: 80px;
+            top: 300px;
+            left: 500px;
+        }
+        
+        .building-4 {
+            width: 100px;
+            height: 80px;
+            top: 300px;
+            left: 50px;
+        }
+        
+        .playground {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background-color: #fed7d7;
+            border-radius: 50%;
+            top: 300px;
+            left: 150px;
+        }
+        
+        .tree {
+            position: absolute;
+            width: 30px;
+            height: 50px;
+            background-color: #38a169;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .tree-1 { top: 50px; left: 350px; }
+        .tree-2 { top: 200px; left: 600px; }
+        .tree-3 { top: 400px; left: 200px; }
+        
+        .path {
+            position: absolute;
+            background-color: #e2e8f0;
+        }
+        
+        .path-1 {
+            width: 400px;
+            height: 20px;
+            top: 250px;
+            left: 200px;
+            transform: rotate(30deg);
+        }
+        
+        .path-2 {
+            width: 300px;
+            height: 20px;
+            top: 350px;
+            left: 300px;
+        }
+        
+        .marker {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            background-color: rgba(255, 255, 255, 0.85);
+            border: 2px solid #4a90e2;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            z-index: 10;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        
+        .marker:hover {
+            background-color: rgba(255, 255, 255, 0.9);
+            transform: scale(1.1);
+        }
+        
+        .marker img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            opacity: 0.4;
+        }
+        
+        .marker.found {
+            border-color: #38b2ac;
+            box-shadow: 0 0 0 3px rgba(56,178,172,0.25);
+        }
+        
+        
+        /* 模式工具栏 */
+        .mode-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background-color: #f7fafc;
+            margin: 20px;
+        }
+        
+        .instructions {
+            flex: 1;
+            min-width: 300px;
+            background-color: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .instructions h2 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .instructions p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .grid-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            list-style: none;
+            padding: 0;
+        }
+        
+        .grid-list li {
+            background-color: #edf2f7;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            border: 1px solid #cbd5e0;
+        }
+        
+        .hint {
+            background-color: #fffaf0;
+            border-left: 4px solid #ed8936;
+            padding: 10px 15px;
+            margin: 15px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .found-list {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f7fafc;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .found-list h2 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .codes-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .code-item {
+            background-color: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .code-item.found {
+            background-color: #c6f6d5;
+            border-color: #38b2ac;
+        }
+        
+        .code-item i {
+            margin-right: 10px;
+            color: #4a5568;
+        }
+        
+        .code-item.found i {
+            color: #38b2ac;
+        }
+        
+        .progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #edf2f7;
+            border-radius: 10px;
+        }
+        
+        .progress-text {
+            font-weight: bold;
+            color: #4a5568;
+        }
+        
+        .congrats {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #68d391, #38b2ac);
+            color: white;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #4a90e2, #63b3ed);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 第二关：拖拽分类样式 */
+        .dnd-section {
+            margin: 30px 20px 0;
+            padding: 20px;
+            background-color: #f7fafc;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            display: none; /* 初始隐藏，点击进入下一关后显示 */
+        }
+        .dnd-section h2 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .tokens {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .token {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: grab;
+            user-select: none;
+        }
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 10px;
+        }
+        .drop-zone {
+            background-color: #eaf2ff;
+            border: 2px solid #4a90e2;
+            border-radius: 10px;
+            min-height: 140px;
+            padding: 12px;
+        }
+        .category-title {
+            background-color: #4a90e2;
+            color: #fff;
+            font-weight: 600;
+            text-align: center;
+            padding: 8px 0;
+            border-radius: 8px 8px 0 0;
+            margin: -12px -12px 12px -12px;
+        }
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 18px;
+        }
+        .btn-disabled {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            color: #718096;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        /* 全宽背景容器 */
+        .full-width {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+            margin: 0 auto;
+            padding: 0;
+        }
+        
+        /* 图片选择画廊样式 */
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 16px;
+            padding: 0 20px 20px;
+        }
+        
+        .image-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        
+        .image-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+        
+        .image-card.found {
+            border-color: #38b2ac;
+            box-shadow: 0 0 0 3px rgba(56,178,172,0.2);
+        }
+        
+        .image-thumb {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .image-label {
+            padding: 10px 12px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        /* 图片展示模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            text-align: center;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #718096;
+        }
+        
+        .code-image {
+            width: 100%;
+            max-width: 300px;
+            height: auto;
+            border-radius: 8px;
+            margin: 20px 0;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .code-description {
+            margin-top: 15px;
+            line-height: 1.6;
+            text-align: left;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .campus-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>从数据到编码</h1>
+            <div class="subtitle">关卡一：火眼金睛，发现编码</div>
+        </header>
+        
+        <!-- 发现者指南置顶，不与背景并列 -->
+        <section class="instructions">
+            <h2>发现者指南</h2>
+                        
+            <div class="hint">
+                <strong>提示：</strong> 学生根据教师要求在背景中找到对应图片，点击标记并在下方列表中显示名称。
+            </div>
+            
+            <p>尝试找到以下所有编码：</p>
+            <ul class="grid-list">
+                <li>身份证号</li>
+                <li>班级号</li>
+                <li>学号</li>
+                <li>车牌号</li>
+                <li>植物二维码</li>
+                <li>经纬度编码</li>
+                <li>校牌号</li>
+                <li>书籍编号</li>
+                <li>书本条形码</li>
+            </ul>
+        </section>
+
+        <!-- 背景图占满网页宽度 -->
+        <div class="full-width">
+            <div class="campus-container">
+                <div class="campus-background" id="campus-bg">
+                    <!-- 图片标记由脚本动态添加 -->
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="found-list">
+            <h2>已发现的编码</h2>
+            <div class="codes-container" id="codes-container">
+                <!-- 编码列表将由JavaScript动态生成 -->
+            </div>
+            
+            <div class="progress">
+                <div class="progress-text">已发现：<span id="found-count">0</span>/<span id="total-count">9</span> 种编码</div>
+                <button class="submit-btn" id="reset-btn">重新开始</button>
+            </div>
+            
+            <div class="congrats" id="congrats-message">
+                <h2>恭喜你！</h2>
+                <p>你已成功发现9个编码！</p>
+                <p>想一想：为什么它是编码？</p>
+                <button class="submit-btn btn-disabled" id="go-next">进入下一页</button>
+            </div>
+        </div>
+
+
+        <footer>
+            <p>关注微信公众号"浙大教科附属沈括小学"获取更多资料</p>
+        </footer>
+    </div>
+
+    <!-- 图片展示模态框 -->
+    <div class="modal" id="image-modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-modal">&times;</span>
+            <h2 id="modal-title">编码图片</h2>
+            <img class="code-image" id="modal-image" src="" alt="编码示例图片">
+            <div class="code-description" id="modal-description"></div>
+            <button class="submit-btn" id="confirm-found">确认发现</button>
+        </div>
+    </div>
+
+    <script>
+        // 编码数据
+        const codes = [
+            { 
+                id: 1, 
+                name: "身份证号", 
+                icon: "id-card", 
+                found: false, 
+                position: { x: 15, y: 25 },
+                image: "https://lf-code-agent.coze.cn/obj/x-ai-cn/279402018306/attachment/6_20251009082104.png",
+                description: "身份证号是由18位数字组成的编码，前6位代表地区，中间8位代表出生日期，后4位是顺序码和校验码。"
+            },
+            { 
+                id: 2, 
+                name: "班级号", 
+                icon: "chalkboard-teacher", 
+                found: false, 
+                position: { x: 15, y: 60 },
+                image: "https://lf-code-agent.coze.cn/obj/x-ai-cn/279402018306/attachment/2_20251009082646.png",
+                description: "班级号是学校用来区分不同班级的编码，通常包含年级、班级序号等信息。"
+            },
+            { 
+                id: 3, 
+                name: "学号", 
+                icon: "user-graduate", 
+                found: false, 
+                position: { x: 60, y: 50 },
+                image: "https://lf-code-agent.coze.cn/obj/x-ai-cn/279402018306/attachment/3_20251009082106.jpg",
+                description: "学号是学校为每个学生分配的唯一标识编码，用于区分不同的学生。"
+            },
+            { 
+                id: 4, 
+                name: "车牌号", 
+                icon: "car", 
+                found: false, 
+                position: { x: 50, y: 75 },
+                image: "https://lf-code-agent.coze.cn/obj/x-ai-cn/279402018306/attachment/9_20251009082103.jpg",
+                description: "车牌号是车辆的唯一标识编码，由省份简称、字母和数字组成。"
+            },
+            { 
+                id: 5, 
+                name: "植物二维码", 
+                icon: "qrcode", 
+                found: false, 
+                position: { x: 25, y: 70 },
+                image: "https://lf-code-agent.coze.cn/obj/x-ai-cn/279402018306/attachment/8_20251009082106.jpg",
+                description: "植物二维码是用于标识植物信息的编码，扫描后可以了解植物的名称、特性等信息。"
+            },
+            { 
+                id: 6, 
+                name: "经纬度编码", 
+                icon: "globe-americas", 
+                found: false, 
+                position: { x: 80, y: 20 },
+                image: "https://lf-code-agent.coze.cn/obj/x-ai-cn/279402018306/attachment/10_20251009082103.png",
+                description: "经纬度编码是用于表示地球表面位置的编码系统，由纬度和经度组成。"
+            },
+            { 
+                id: 7, 
+                name: "校牌号", 
+                icon: "school", 
+                found: false, 
+                position: { x: 40, y: 30 },
+                image: "https://lf-code-agent.coze.cn/obj/x-ai-cn/279402018306/attachment/7_20251009082103.png",
+                description: "校牌号是学校为每个学生发放的身份标识编码，通常包含姓名、班级等信息。"
+            },
+            { 
+                id: 8, 
+                name: "书籍编号", 
+                icon: "book", 
+                found: false, 
+                position: { x: 40, y: 5 },
+                image: "https://lf-code-agent.coze.cn/obj/x-ai-cn/279402018306/attachment/4_20251009082105.jpg",
+                description: "书籍编号是图书馆用来标识图书的编码，如ISBN号，用于区分不同的图书。"
+            },
+            { 
+                id: 9, 
+                name: "书本条形码", 
+                icon: "barcode", 
+                found: false, 
+                position: { x: 45, y: 60 },
+                image: "https://lf-code-agent.coze.cn/obj/x-ai-cn/279402018306/attachment/5_20251009082105.jpg",
+                description: "书本条形码是印刷在图书上的编码，包含图书的基本信息，可以通过扫描识别。"
+            }
+        ];
+        
+        let currentCode = null;
+        const modal = document.getElementById('image-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalImage = document.getElementById('modal-image');
+        const modalDescription = document.getElementById('modal-description');
+        const closeModal = document.getElementById('close-modal');
+        const confirmFound = document.getElementById('confirm-found');
+        const goNextBtn = document.getElementById('go-next');
+        const levelTwo = document.getElementById('level-two');
+        const tokensEl = document.getElementById('tokens');
+        const submitDndBtn = document.getElementById('submit-dnd');
+        const enterSecondBtn = document.getElementById('enter-second');
+        const btnStudent = document.getElementById('btn-student');
+        const btnTeacher = document.getElementById('btn-teacher');
+        const codeSelect = document.getElementById('code-select');
+        const enablePlace = document.getElementById('enable-place');
+        const resetPositionsBtn = document.getElementById('reset-positions');
+        let mode = 'student';
+        let placingCodeId = null;
+        let dragging = null; // {id, offsetX, offsetY}
+        // 从本地存储读取位置
+        // const savedPositions = JSON.parse(localStorage.getItem('codePositions') || '{}');
+        const savedPositions = JSON.parse('{}');
+
+        // 初始化游戏
+        function initGame() {
+            const campusBg = document.getElementById('campus-bg');
+            const codesContainer = document.getElementById('codes-container');
+            
+            // 清空现有内容
+            // 移除旧标记
+            campusBg.querySelectorAll('.marker').forEach(m => m.remove());
+            codesContainer.innerHTML = '';
+            
+            // 重置编码状态
+            codes.forEach(code => code.found = false);
+            
+            // 载入已保存位置
+            codes.forEach(code => {
+                if (savedPositions[code.id]) {
+                    code.position = savedPositions[code.id];
+                }
+            });
+
+            // 渲染背景标记
+            renderMarkers();
+            
+            // 创建编码列表
+            codes.forEach(code => {
+                const codeItem = document.createElement('div');
+                codeItem.className = 'code-item';
+                codeItem.id = `code-item-${code.id}`;
+                
+                const icon = document.createElement('i');
+                icon.className = `fas fa-${code.icon}`;
+                
+                const name = document.createElement('span');
+                name.textContent = code.name;
+                
+                codeItem.appendChild(icon);
+                codeItem.appendChild(name);
+                
+                codesContainer.appendChild(codeItem);
+            });
+            
+            // 更新发现计数
+            updateFoundList();
+        }
+        
+        function renderMarkers() {
+            const campusBg = document.getElementById('campus-bg');
+            // 清空再渲染
+            campusBg.querySelectorAll('.marker').forEach(m => m.remove());
+            
+            codes.forEach(code => {
+                if (!code.position) return; // 未设置位置的不渲染
+                const marker = document.createElement('div');
+                marker.className = 'marker';
+                marker.style.left = `${code.position.x}%`;
+                marker.style.top = `${code.position.y}%`;
+                marker.dataset.id = code.id;
+                const img = document.createElement('img');
+                img.src = code.image;
+                img.alt = code.name;
+                marker.appendChild(img);
+                
+                // 学生模式点击标记
+                marker.addEventListener('click', function(e) {
+                    if (mode === 'student') {
+                        showCodeImage(code);
+                    }
+                });
+
+                // 教师模式拖拽
+                // marker.addEventListener('mousedown', function(e) {
+                //     if (mode !== 'teacher') return;
+                //     const rect = marker.getBoundingClientRect();
+                //     dragging = {
+                //         id: code.id,
+                //         offsetX: e.clientX - rect.left,
+                //         offsetY: e.clientY - rect.top
+                //     };
+                //     e.preventDefault();
+                // });
+
+                campusBg.appendChild(marker);
+            });
+        }
+        
+        // 显示编码图片
+        function showCodeImage(code) {
+            currentCode = code;
+            modalTitle.textContent = code.name;
+            modalImage.src = code.image;
+            modalDescription.textContent = code.description;
+            modal.style.display = 'flex';
+        }
+
+        // 保存位置到本地
+        function savePosition(id, pos) {
+            savedPositions[id] = pos;
+            localStorage.setItem('codePositions', JSON.stringify(savedPositions));
+        }
+
+        // 处理背景点击放置
+        document.getElementById('campus-bg').addEventListener('click', function(e) {
+            if (mode !== 'teacher') return;
+            if (!enablePlace.checked) return;
+            const selectedId = placingCodeId;
+            if (!selectedId) return;
+            const rect = this.getBoundingClientRect();
+            const xPercent = ((e.clientX - rect.left) / rect.width) * 100;
+            const yPercent = ((e.clientY - rect.top) / rect.height) * 100;
+            const code = codes.find(c => c.id === selectedId);
+            if (code) {
+                code.position = { x: xPercent, y: yPercent };
+                savePosition(code.id, code.position);
+                renderMarkers();
+            }
+        });
+
+        // 背景拖拽移动
+        document.addEventListener('mousemove', function(e) {
+            if (!dragging || mode !== 'teacher') return;
+            const campusBg = document.getElementById('campus-bg');
+            const rect = campusBg.getBoundingClientRect();
+            const xPercent = ((e.clientX - rect.left - dragging.offsetX + 40) / rect.width) * 100; // 40为半宽修正
+            const yPercent = ((e.clientY - rect.top - dragging.offsetY + 40) / rect.height) * 100;
+            const code = codes.find(c => c.id === dragging.id);
+            if (code) {
+                code.position = { x: Math.min(100, Math.max(0, xPercent)), y: Math.min(100, Math.max(0, yPercent)) };
+                renderMarkers();
+            }
+        });
+        document.addEventListener('mouseup', function() {
+            if (dragging) {
+                const code = codes.find(c => c.id === dragging.id);
+                if (code && code.position) savePosition(code.id, code.position);
+            }
+            dragging = null;
+        });
+
+        // 模式切换
+        btnStudent.addEventListener('click', function() {
+            mode = 'student';
+            this.classList.add('active');
+            btnTeacher.classList.remove('active');
+            teacherTools.style.display = 'none';
+        });
+        btnTeacher.addEventListener('click', function() {
+            mode = 'teacher';
+            this.classList.add('active');
+            btnStudent.classList.remove('active');
+            teacherTools.style.display = 'flex';
+        });
+
+        // 教师工具：下拉选择
+        function initTeacherTools() {
+            codeSelect.innerHTML = '';
+            codes.forEach(code => {
+                const opt = document.createElement('option');
+                opt.value = code.id;
+                opt.textContent = code.name;
+                codeSelect.appendChild(opt);
+            });
+            codeSelect.addEventListener('change', function() {
+                placingCodeId = parseInt(this.value);
+            });
+            placingCodeId = codes[0].id;
+            codeSelect.value = placingCodeId;
+        }
+        resetPositionsBtn.addEventListener('click', function() {
+            Object.keys(savedPositions).forEach(k => delete savedPositions[k]);
+            localStorage.removeItem('codePositions');
+            codes.forEach(code => { delete code.position; });
+            renderMarkers();
+        });
+        
+        // 更新已发现编码列表
+        function updateFoundList() {
+            const placedCount = codes.filter(code => code.position).length;
+            const foundCount = codes.filter(code => code.found && code.position).length;
+            document.getElementById('found-count').textContent = foundCount;
+            const totalEl = document.getElementById('total-count');
+            if (totalEl) totalEl.textContent = placedCount;
+            
+            // 更新编码项样式
+            codes.forEach(code => {
+                const codeItem = document.getElementById(`code-item-${code.id}`);
+                if (codeItem) {
+                    if (code.found) {
+                        codeItem.classList.add('found');
+                    } else {
+                        codeItem.classList.remove('found');
+                    }
+                }
+            });
+            
+            // --- 保存已发现编码到 localStorage ---
+            localStorage.setItem('level1_found_codes', JSON.stringify(codes.filter(code => code.found).map(code => code.id)));
+
+            // 如果全部找到，显示恭喜信息
+            if (placedCount > 0 && foundCount === placedCount) {
+                document.getElementById('congrats-message').style.display = 'block';
+                // 解锁进入下一关按钮
+                goNextBtn.classList.remove('btn-disabled');
+            } else {
+                document.getElementById('congrats-message').style.display = 'none';
+                goNextBtn.classList.add('btn-disabled');
+            }
+        }
+
+        // 进入下一页：跳转到独立页面 level1_page2.html
+        goNextBtn && goNextBtn.addEventListener('click', function() {
+            if (this.classList.contains('btn-disabled')) return;
+            window.location.href = 'level1_page2.html';
+        });
+
+        
+        
+        // 重置按钮
+        document.getElementById('reset-btn').addEventListener('click', initGame);
+        
+        // 模态框事件
+        closeModal.addEventListener('click', function() {
+            modal.style.display = 'none';
+        });
+        
+        confirmFound.addEventListener('click', function() {
+            if (currentCode) {
+                currentCode.found = true;
+                
+                // 更新标记样式
+                const marker = document.querySelector(`.marker[data-id="${currentCode.id}"]`);
+                if (marker) {
+                    marker.classList.add('found');
+                }
+                
+                updateFoundList();
+                modal.style.display = 'none';
+            }
+        });
+        
+        // 点击模态框外部关闭
+        window.addEventListener('click', function(event) {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+        
+        // 初始化游戏
+        document.addEventListener('DOMContentLoaded', function() {
+            initGame();
+            initTeacherTools();
+            initDnd();
+        });
+    </script>
+</body>
+</html>

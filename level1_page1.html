@@ -184,47 +184,6 @@
             box-shadow: 0 0 0 3px rgba(56,178,172,0.25);
         }
         
-        
-        /* 模式工具栏 */
-        .mode-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 12px 20px;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            background-color: #f7fafc;
-            margin: 20px;
-        }
-        .mode-toggle {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-        .mode-toggle button {
-            padding: 8px 12px;
-            border: 1px solid #cbd5e0;
-            background-color: #ffffff;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-        .mode-toggle button.active {
-            background-color: #4a90e2;
-            color: #fff;
-            border-color: #4a90e2;
-        }
-        .teacher-tools {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-        .teacher-tools select, .teacher-tools input[type="checkbox"], .teacher-tools button {
-            padding: 8px 10px;
-            border: 1px solid #cbd5e0;
-            border-radius: 8px;
-        }
-        
         .instructions {
             flex: 1;
             min-width: 300px;
@@ -245,7 +204,23 @@
             margin-bottom: 15px;
             line-height: 1.6;
         }
+
+        .grid-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            list-style: none;
+            padding: 0;
+        }
         
+        .grid-list li {
+            background-color: #edf2f7;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            border: 1px solid #cbd5e0;
+        }
+
         .hint {
             background-color: #fffaf0;
             border-left: 4px solid #ed8936;
@@ -324,32 +299,7 @@
             border-radius: 10px;
             display: none;
         }
-        
-        .evaluation {
-            margin-top: 30px;
-            padding: 20px;
-            background-color: #f7fafc;
-            border-radius: 10px;
-            border: 1px solid #e2e8f0;
-        }
-        
-        .evaluation h2 {
-            color: #2d3748;
-            margin-bottom: 15px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #e2e8f0;
-        }
-        
-        .evaluation-item {
-            margin-bottom: 15px;
-        }
-        
-        .evaluation-item label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-        
+    
         .stars {
             display: flex;
             gap: 5px;
@@ -576,14 +526,13 @@
         <!-- 发现者指南置顶，不与背景并列 -->
         <section class="instructions">
             <h2>发现者指南</h2>
-            <p>教师可将图片放置在下方校园背景的指定位置；学生根据教师要求在背景中找到对应图片，点击标记并在下方列表中显示名称。</p>
-            
+                        
             <div class="hint">
-                <strong>提示：</strong> 教师模式：选择图片后在背景中点击进行放置，或拖拽已放置图片调整位置。学生模式：点击图片弹出说明，选择“确认发现”即可标记到下方列表。
+                <strong>提示：</strong> 学生根据教师要求在背景中找到对应图片，点击标记并在下方列表中显示名称。
             </div>
             
             <p>尝试找到以下所有编码：</p>
-            <ul>
+            <ul class="grid-list">
                 <li>身份证号</li>
                 <li>班级号</li>
                 <li>学号</li>
@@ -596,22 +545,7 @@
             </ul>
         </section>
 
-        <!-- 模式工具栏 -->
-        <div class="mode-bar">
-            <div class="mode-toggle">
-                <span style="color:#4a5568;font-weight:600;">当前模式：</span>
-                <button id="btn-student" class="active">学生模式</button>
-                <button id="btn-teacher">教师模式</button>
-            </div>
-            <div class="teacher-tools" id="teacher-tools" style="display:none;">
-                <label style="color:#4a5568;">选择图片：</label>
-                <select id="code-select"></select>
-                <label style="display:flex;align-items:center;gap:6px;color:#4a5568;">
-                    <input type="checkbox" id="enable-place"> 启用点击放置
-                </label>
-                <button id="reset-positions">清空放置位置</button>
-            </div>
-        </div>
+        
 
         <!-- 背景图占满网页宽度 -->
         <div class="full-width">
@@ -642,34 +576,6 @@
             </div>
         </div>
 
-        <div class="evaluation">
-            <h2>自主评价</h2>
-            <div class="evaluation-item">
-                <label>发现了校园中的编码</label>
-                <div class="stars" id="eval-stars-1">
-                    <span class="star" data-value="1">★</span>
-                    <span class="star" data-value="2">★</span>
-                    <span class="star" data-value="3">★</span>
-                    <span class="star" data-value="4">★</span>
-                    <span class="star" data-value="5">★</span>
-                </div>
-            </div>
-            
-            <div class="evaluation-item">
-                <label>能简单描述是编码的原因</label>
-                <div class="stars" id="eval-stars-2">
-                    <span class="star" data-value="1">★</span>
-                    <span class="star" data-value="2">★</span>
-                    <span class="star" data-value="3">★</span>
-                    <span class="star" data-value="4">★</span>
-                    <span class="star" data-value="5">★</span>
-                </div>
-            </div>
-            
-            <button class="submit-btn" id="submit-eval">提交评价</button>
-        </div>
-
-        
         <footer>
             <p>关注微信公众号"浙大教科附属沈括小学"获取更多资料</p>
         </footer>
@@ -784,13 +690,6 @@
         const tokensEl = document.getElementById('tokens');
         const submitDndBtn = document.getElementById('submit-dnd');
         const enterSecondBtn = document.getElementById('enter-second');
-        const btnStudent = document.getElementById('btn-student');
-        const btnTeacher = document.getElementById('btn-teacher');
-        const teacherTools = document.getElementById('teacher-tools');
-        const codeSelect = document.getElementById('code-select');
-        const enablePlace = document.getElementById('enable-place');
-        const resetPositionsBtn = document.getElementById('reset-positions');
-        let mode = 'student';
         let placingCodeId = null;
         let dragging = null; // {id, offsetX, offsetY}
         // 从本地存储读取位置
@@ -859,11 +758,9 @@
                 img.alt = code.name;
                 marker.appendChild(img);
                 
-                // 学生模式点击标记
+                // 点击标记显示编码图片
                 marker.addEventListener('click', function(e) {
-                    if (mode === 'student') {
-                        showCodeImage(code);
-                    }
+                    showCodeImage(code);
                 });
 
                 // 教师模式拖拽
@@ -899,24 +796,12 @@
 
         // 处理背景点击放置
         document.getElementById('campus-bg').addEventListener('click', function(e) {
-            if (mode !== 'teacher') return;
-            if (!enablePlace.checked) return;
-            const selectedId = placingCodeId;
-            if (!selectedId) return;
-            const rect = this.getBoundingClientRect();
-            const xPercent = ((e.clientX - rect.left) / rect.width) * 100;
-            const yPercent = ((e.clientY - rect.top) / rect.height) * 100;
-            const code = codes.find(c => c.id === selectedId);
-            if (code) {
-                code.position = { x: xPercent, y: yPercent };
-                savePosition(code.id, code.position);
-                renderMarkers();
-            }
+            // 移除了教师模式相关功能
         });
 
         // 背景拖拽移动
         document.addEventListener('mousemove', function(e) {
-            if (!dragging || mode !== 'teacher') return;
+            if (!dragging) return;
             const campusBg = document.getElementById('campus-bg');
             const rect = campusBg.getBoundingClientRect();
             const xPercent = ((e.clientX - rect.left - dragging.offsetX + 40) / rect.width) * 100; // 40为半宽修正
@@ -935,41 +820,7 @@
             dragging = null;
         });
 
-        // 模式切换
-        btnStudent.addEventListener('click', function() {
-            mode = 'student';
-            this.classList.add('active');
-            btnTeacher.classList.remove('active');
-            teacherTools.style.display = 'none';
-        });
-        btnTeacher.addEventListener('click', function() {
-            mode = 'teacher';
-            this.classList.add('active');
-            btnStudent.classList.remove('active');
-            teacherTools.style.display = 'flex';
-        });
-
-        // 教师工具：下拉选择
-        function initTeacherTools() {
-            codeSelect.innerHTML = '';
-            codes.forEach(code => {
-                const opt = document.createElement('option');
-                opt.value = code.id;
-                opt.textContent = code.name;
-                codeSelect.appendChild(opt);
-            });
-            codeSelect.addEventListener('change', function() {
-                placingCodeId = parseInt(this.value);
-            });
-            placingCodeId = codes[0].id;
-            codeSelect.value = placingCodeId;
-        }
-        resetPositionsBtn.addEventListener('click', function() {
-            Object.keys(savedPositions).forEach(k => delete savedPositions[k]);
-            localStorage.removeItem('codePositions');
-            codes.forEach(code => { delete code.position; });
-            renderMarkers();
-        });
+        
         
         // 更新已发现编码列表
         function updateFoundList() {
@@ -1087,9 +938,6 @@
         // 初始化游戏和评价
         document.addEventListener('DOMContentLoaded', function() {
             initGame();
-            initTeacherTools();
-            initEvaluation();
-            initDnd();
         });
     </script>
 </body>
