@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>关卡三：见微知著，分析编码</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Microsoft YaHei", sans-serif; background: #f6fbff; color: #1a202c; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    header { margin-bottom: 16px; }
+    header h1 { font-size: 28px; color: #2250a6; }
+    .intro { padding: 16px 20px; background: #e7f1ff; border: 1px solid #cfe0ff; border-radius: 12px; }
+    .intro .title { font-weight: 700; color: #2b6cb0; margin-bottom: 6px; }
+    .topic-buttons { margin-top: 12px; display: flex; gap: 12px; }
+    .btn { border: none; border-radius: 8px; padding: 10px 16px; cursor: pointer; font-weight: 700; }
+    .btn-blue { background: #3b82f6; color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid #cbd5e0; }
+    .msg { margin-top: 16px; padding: 16px; border: 1px dashed #cbd5e0; border-radius: 10px; text-align: center; color: #718096; }
+    .flex { display: flex; gap: 16px; }
+    .left { flex: 0 0 360px; padding: 16px; }
+    .right { flex: 1; padding: 16px; }
+    .img-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px; }
+    .img { width: 100%; height: 320px; border-radius: 10px; }
+    .section-title { font-weight: 800; color: #2b6cb0; margin-bottom: 10px; }
+    .q { margin-bottom: 12px; }
+    .q label { display: block; margin-bottom: 6px; color: #2d3748; }
+    .q textarea { width: 100%; min-height: 76px; border: 1px solid #cbd5e0; border-radius: 8px; padding: 8px 10px; resize: vertical; }
+    .actions { display: flex; justify-content: center; padding: 16px; }
+    .saved { padding: 16px; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 10px; }
+    .saved .item { padding: 8px 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; }
+    /* Self eval */
+    .self { border: 2px solid #f6e05e; background: #fffaf0; border-radius: 12px; padding: 16px; margin-top: 24px; }
+    .self-title { font-weight: 700; color: #b7791f; margin-bottom: 10px; text-align: center; }
+    .self-body { display: grid; gap: 10px; padding: 10px 16px; }
+    .self-item { display: block; margin-bottom: 15px; }
+    .self-item label { display: block; margin-bottom: 5px; font-weight: bold; }
+    .stars { display: flex; gap: 5px; }
+    .star { font-size: 24px; color: #e2e8f0; cursor: pointer; transition: color 0.2s; }
+    .star.active { color: #f6e05e; }
+    .footer { text-align: center; padding: 22px; color: #718096; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>关卡三：见微知著，分析编码</h1>
+    </header>
+
+    <div class="card intro">
+      <div class="title">巧思者：</div>
+      <div>体验生活中的编码规则，探究问题。</div>
+      <div class="topic-buttons">
+        <button class="btn btn-blue" id="topicA">探究主题A</button>
+        <button class="btn btn-blue" id="topicB">探究主题B</button>
+      </div>
+      <div class="msg" id="topicMsg">请选择一个探究主题以开始学习</div>
+    </div>
+
+    <div id="content" class="card" style="margin-top: 16px; display: none;">
+      <div class="flex">
+        <div class="left">
+          <div class="img-box">
+            <img id="topicImg" class="img" alt="主题图片" />
+          </div>
+        </div>
+        <div class="right">
+          <div class="section-title" id="topicTitle">主题</div>
+          <div id="questions"></div>
+          <div class="actions">
+            <button class="btn btn-blue" id="saveBtn">保存</button>
+          </div>
+          <div id="savedView" class="saved" style="display: none;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="self card">
+      <div class="self-title">自主评价</div>
+      <div class="self-body">
+        <div class="self-item">
+          <label>了解探究编码的规则</label>
+          <div class="stars" id="eval-stars-rule">
+            <span class="star" data-value="1">★</span>
+            <span class="star" data-value="2">★</span>
+            <span class="star" data-value="3">★</span>
+            <span class="star" data-value="4">★</span>
+            <span class="star" data-value="5">★</span>
+          </div>
+        </div>
+        <div class="self-item">
+          <label>能解析出编码的信息</label>
+          <div class="stars" id="eval-stars-parse">
+            <span class="star" data-value="1">★</span>
+            <span class="star" data-value="2">★</span>
+            <span class="star" data-value="3">★</span>
+            <span class="star" data-value="4">★</span>
+            <span class="star" data-value="5">★</span>
+          </div>
+        </div>
+        <div class="self-item">
+          <label>能简要描述编码的意义</label>
+          <div class="stars" id="eval-stars-meaning">
+            <span class="star" data-value="1">★</span>
+            <span class="star" data-value="2">★</span>
+            <span class="star" data-value="3">★</span>
+            <span class="star" data-value="4">★</span>
+            <span class="star" data-value="5">★</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <button class="btn btn-blue" id="finishTestBtn">完成测评</button>
+      <div id="send-result" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <script>
+    // 主题数据
+    const topics = {
+      A: {
+        title: '身份证编码规则探究',
+        img: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='360' height='320'><rect width='100%' height='100%' rx='10' fill='#eef6ff'/><text x='180' y='40' font-size='22' text-anchor='middle' fill='#2b6cb0'>身份证编码规则</text><rect x='30' y='70' width='300' height='180' rx='8' fill='#ffffff' stroke='#9ec5ff'/><text x='50' y='110' font-size='18' fill='#ef4444'>33</text><text x='80' y='110' font-size='18' fill='#10b981'>102119910501201X</text><text x='40' y='150' font-size='12' fill='#64748b'>省/市/区代码、出生年月、派出所代码、校验码</text><text x='40' y='190' font-size='12' fill='#64748b'>示例：330102（杭州市上城区）</text></svg>`)}`,
+        questions: [
+          '交流：身份证的编码规则是什么？',
+          '探究：通过身份证编码规则，你能获取到此人的哪些信息？',
+          '思考：已经有姓名了，为什么还要给每个人进行身份证编码？',
+        ]
+      },
+      B: {
+        title: '条形码编码规则探究',
+        img: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='360' height='320'><rect width='100%' height='100%' rx='10' fill='#eef6ff'/><text x='180' y='40' font-size='22' text-anchor='middle' fill='#2b6cb0'>条形码编码规则</text><rect x='40' y='80' width='280' height='120' fill='#ffffff' stroke='#9ec5ff'/><g transform='translate(60,90)' fill='#0f172a'><rect width='4' height='100'/><rect x='10' width='2' height='100'/><rect x='18' width='4' height='100'/><rect x='30' width='2' height='100'/><rect x='40' width='6' height='100'/><rect x='50' width='3' height='100'/><rect x='60' width='2' height='100'/><rect x='70' width='5' height='100'/><rect x='80' width='2' height='100'/><rect x='90' width='6' height='100'/><rect x='100' width='3' height='100'/><rect x='110' width='2' height='100'/><rect x='120' width='5' height='100'/><rect x='130' width='3' height='100'/><rect x='140' width='2' height='100'/><rect x='150' width='6' height='100'/></g><text x='180' y='220' font-size='16' text-anchor='middle' fill='#334155'>6901234567892</text><text x='180' y='250' font-size='12' text-anchor='middle' fill='#64748b'>国家码 / 厂商码 / 商品码 / 校验码</text></svg>`)}`,
+        questions: [
+          '交流：条形码的编码规则是什么？',
+          '探究：通过条形码编码规则，请你说图片中的牛奶是什么品牌的？它的产品是什么？',
+          '思考：已经有数字编码了，为什么还要给商品进行条形编码？',
+        ]
+      }
+    };
+
+    const topicABtn = document.getElementById('topicA');
+    const topicBBtn = document.getElementById('topicB');
+    const topicMsg = document.getElementById('topicMsg');
+    const content = document.getElementById('content');
+    const topicImg = document.getElementById('topicImg');
+    const topicTitle = document.getElementById('topicTitle');
+    const questionsEl = document.getElementById('questions');
+    const saveBtn = document.getElementById('saveBtn');
+    const savedView = document.getElementById('savedView');
+
+    let currentTopicKey = null;
+
+    function storageKey(key){ return `level3_${key}`; }
+
+    // 创建编辑视图
+    function renderEditView(topicKey) {
+      const t = topics[topicKey];
+      questionsEl.innerHTML = '';
+      savedView.style.display = 'none';
+      saveBtn.style.display = 'inline-block';
+      
+      // 获取已保存的答案（如果有的话）
+      const saved = JSON.parse(localStorage.getItem(storageKey(topicKey)) || 'null');
+      
+      t.questions.forEach((q, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'q';
+        const label = document.createElement('label');
+        label.textContent = `${idx+1}）${q}`;
+        const ta = document.createElement('textarea');
+        ta.id = `q_${idx}`;
+        ta.placeholder = '请输入你的理解/发现/思考...';
+        // 如果有已保存的答案，则填充到文本框中
+        if (saved && Array.isArray(saved) && saved[idx]) {
+          ta.value = saved[idx];
+        }
+        wrap.appendChild(label);
+        wrap.appendChild(ta);
+        questionsEl.appendChild(wrap);
+      });
+      
+      // 确保重新编辑按钮被隐藏
+      const editBtn = document.getElementById('editBtn');
+      if (editBtn) {
+        editBtn.style.display = 'none';
+      }
+    }
+
+    function renderTopic(key){
+      currentTopicKey = key;
+      const t = topics[key];
+      topicMsg.style.display = 'none';
+      content.style.display = 'block';
+      topicImg.src = t.img;
+      topicTitle.textContent = t.title;
+      questionsEl.innerHTML = '';
+      savedView.style.display = 'none';
+
+      const saved = JSON.parse(localStorage.getItem(storageKey(key)) || 'null');
+
+      if (saved && Array.isArray(saved) && saved.length === t.questions.length) {
+        // 显示保存后的视图，但仍然提供编辑选项
+        renderSavedWithEditOption(saved, key);
+      } else {
+        // 编辑视图
+        renderEditView(key);
+      }
+    }
+
+    // 初始化星级评价
+    initStarEvaluation('eval-stars-rule', 'level3_eval_rule');
+    initStarEvaluation('eval-stars-parse', 'level3_eval_parse');
+    initStarEvaluation('eval-stars-meaning', 'level3_eval_meaning');
+
+    // 添加星级评价初始化函数
+    function initStarEvaluation(containerId, storageKey) {
+      const starContainer = document.getElementById(containerId);
+      if (!starContainer) return;
+
+      const stars = starContainer.querySelectorAll('.star');
+      let currentRating = parseInt(localStorage.getItem(storageKey) || '0');
+
+      function updateStars(rating) {
+        stars.forEach(star => {
+          if (parseInt(star.dataset.value) <= rating) {
+            star.classList.add('active');
+          } else {
+            star.classList.remove('active');
+          }
+        });
+      }
+
+      stars.forEach(star => {
+        star.addEventListener('click', function() {
+          currentRating = parseInt(this.dataset.value);
+          localStorage.setItem(storageKey, currentRating);
+          updateStars(currentRating);
+        });
+      });
+
+      updateStars(currentRating);
+    }
+
+    function renderSavedWithEditOption(answers, topicKey){
+      questionsEl.innerHTML = '';
+      savedView.innerHTML = '';
+      savedView.style.display = 'block';
+      saveBtn.style.display = 'none';
+      
+      answers.forEach((a, i) => {
+        const item = document.createElement('div');
+        item.className = 'item';
+        item.textContent = `问题${i+1}: ${a || ''}`;
+        savedView.appendChild(item);
+      });
+      
+      // 检查是否已经存在重新编辑按钮，避免重复创建
+      let editBtn = document.getElementById('editBtn');
+      if (!editBtn) {
+        // 添加重新编辑按钮
+        editBtn = document.createElement('button');
+        editBtn.id = 'editBtn';
+        editBtn.className = 'btn btn-outline';
+        editBtn.textContent = '重新编辑';
+        editBtn.style.marginTop = '10px';
+        editBtn.onclick = () => renderEditView(topicKey);
+        // 将按钮添加到savedView的下方
+        savedView.parentNode.insertBefore(editBtn, savedView.nextSibling);
+      }
+    }
+
+    function saveCurrent(){
+      if (!currentTopicKey) return;
+      const t = topics[currentTopicKey];
+      const values = t.questions.map((_, idx) => {
+        const ta = document.getElementById(`q_${idx}`);
+        return ta ? ta.value.trim() : '';
+      });
+      localStorage.setItem(storageKey(currentTopicKey), JSON.stringify(values));
+      renderSavedWithEditOption(values, currentTopicKey);
+
+      // Ensure edit button is visible after saving
+      const editBtn = document.getElementById('editBtn');
+      if (editBtn) {
+        editBtn.style.display = 'inline-block';
+      }
+    }
+
+    // 添加重置功能
+    function resetAll() {
+      // 清除所有本地存储的数据
+      Object.keys(localStorage).forEach(key => {
+        if (key.startsWith('level3_')) {
+          localStorage.removeItem(key);
+        }
+      });
+      
+      // 重置UI
+      topicMsg.style.display = 'block';
+      content.style.display = 'none';
+      savedView.style.display = 'none';
+      questionsEl.innerHTML = '';
+      saveBtn.style.display = 'inline-block';
+    }
+
+    topicABtn.addEventListener('click', () => renderTopic('A'));
+    topicBBtn.addEventListener('click', () => renderTopic('B'));
+    saveBtn.addEventListener('click', saveCurrent);
+    // --- 提交测评数据 ---
+    document.getElementById('finishTestBtn').addEventListener('click', function() {
+      const name = prompt('请输入您的姓名：');
+      if (!name) return;
+
+      // Level 1 自我评价
+      const level1_eval_stars_1_question = "发现了校园中的编码";
+      const level1_eval_stars_1_answer = parseInt(localStorage.getItem('level1_eval_stars_1') || '0');
+      const level1_eval_stars_2_question = "能简单描述是编码的原因";
+      const level1_eval_stars_2_answer = parseInt(localStorage.getItem('level1_eval_stars_2') || '0');
+
+      // Level 2 自我评价 (星级评价)
+      const level2_eval_find_question = "能发现编码的呈现方式。";
+      const level2_eval_find_answer = parseInt(localStorage.getItem('level2_eval_find') || '0');
+      const level2_eval_summarize_question = "我会提炼小结知识。";
+      const level2_eval_summarize_answer = parseInt(localStorage.getItem('level2_eval_summarize') || '0');
+
+      // Level 3 自我评价 (星级评价)
+      const level3_eval_rule_question = "了解探究编码的规则。";
+      const level3_eval_rule_answer = parseInt(localStorage.getItem('level3_eval_rule') || '0');
+      const level3_eval_parse_question = "能解析出编码的信息。";
+      const level3_eval_parse_answer = parseInt(localStorage.getItem('level3_eval_parse') || '0');
+      const level3_eval_meaning_question = "能简要描述编码的意义。";
+      const level3_eval_meaning_answer = parseInt(localStorage.getItem('level3_eval_meaning') || '0');
+
+      // 组装要提交的数据
+      const data = {
+        name: name,
+        level1_evaluations: [
+          { question: level1_eval_stars_1_question, answer: level1_eval_stars_1_answer, type: 'star_rating' },
+          { question: level1_eval_stars_2_question, answer: level1_eval_stars_2_answer, type: 'star_rating' }
+        ],
+        level2_evaluations: [
+          { question: level2_eval_find_question, answer: level2_eval_find_answer, type: 'star_rating' },
+          { question: level2_eval_summarize_question, answer: level2_eval_summarize_answer, type: 'star_rating' }
+        ],
+        level3_evaluations: [
+          { question: level3_eval_rule_question, answer: level3_eval_rule_answer, type: 'star_rating' },
+          { question: level3_eval_parse_question, answer: level3_eval_parse_answer, type: 'star_rating' },
+          { question: level3_eval_meaning_question, answer: level3_eval_meaning_answer, type: 'star_rating' }
+        ]
+      };
+      sendTestData(data);
+    });
+
+    function sendTestData(data) {
+      const url = 'http://wzkjgz.site/quickform/api/submit/91cece0d-08ed-4b77-b74f-a0ff651d332c';
+      document.getElementById('send-result').textContent = "提交中...";
+      fetch(url, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      })
+      .then(async r => {
+        const text = await r.text();
+        let json = {};
+        try { json = JSON.parse(text); } catch(e) { json = {raw: text}; }
+        if (!r.ok) throw new Error(json.error || json.message || `HTTP ${r.status}`);
+        return json;
+      })
+      .then(d => {
+        document.getElementById('send-result').textContent = "提交成功";
+        document.getElementById('send-result').style.color = '#28a745';
+        console.log('提交成功:', d);
+      })
+      .catch(e => {
+        document.getElementById('send-result').textContent = "提交失败";
+        document.getElementById('send-result').style.color = '#dc3545';
+        console.error('提交失败:', e, 'URL:', url, 'Data:', data);
+      });
+    }
+  </script>
+</body>
+</html>

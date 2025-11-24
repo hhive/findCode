@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>从数据到编码 - 第二关：眼明心亮，探寻方式</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Microsoft YaHei", sans-serif; }
+        body { background-color: #f0f7ff; color: #333; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background-color: #fff; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); overflow: hidden; }
+        header { background: linear-gradient(135deg, #4a90e2, #63b3ed); color: #fff; padding: 20px 30px; text-align: center; }
+        h1 { font-size: 26px; margin-bottom: 10px; }
+        .subtitle { font-size: 18px; opacity: 0.9; }
+        .toolbar { display: flex; justify-content: space-between; padding: 12px 20px; border-bottom: 1px solid #e2e8f0; }
+        .btn { padding: 10px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .btn-primary { background: linear-gradient(135deg, #4a90e2, #63b3ed); color: #fff; }
+        .btn-outline { background: #fff; border: 1px solid #cbd5e0; }
+        .section { margin: 20px; padding: 20px; background-color: #f7fafc; border-radius: 10px; border: 1px solid #e2e8f0; }
+        .section h2 { color: #2d3748; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+        .card { background-color: #fff; border: 2px solid #fecaca; border-radius: 12px; padding: 16px; }
+        .card.correct { border-color: #86efac; box-shadow: 0 0 0 3px rgba(134,239,172,0.3); }
+        .code-img { width: 100%; height: 180px; object-fit: cover; border-radius: 10px; }
+        .prompt { margin-top: 10px; color: #4a5568; }
+        .input-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+        .input-row input { flex: 1; padding: 8px 10px; border: 1px solid #cbd5e0; border-radius: 8px; }
+        .check { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #e53e3e; display: flex; align-items: center; justify-content: center; color: #e53e3e; font-weight: 700; }
+        .card.correct .check { border-color: #38b2ac; color: #38b2ac; }
+        .hint { font-size: 12px; color: #718096; margin-top: 4px; }
+        .actions { display: flex; justify-content: center; gap: 16px; margin-top: 18px; }
+        .btn-disabled { opacity: 0.6; pointer-events: none; }
+        footer { text-align: center; padding: 20px; margin-top: 30px; color: #718096; border-top: 1px solid #e2e8f0; }
+        /* 小结样式 */
+        .summary-card { background-color: #ffe4ef; border: 2px solid #fbd5e7; border-radius: 12px; padding: 16px; margin-top: 20px; }
+        .summary-header { font-weight: 700; color: #b83280; margin-bottom: 10px; }
+        .summary-body { display: flex; align-items: center; gap: 16px; }
+        .summary-avatar { width: 140px; height: 140px; object-fit: cover; border-radius: 12px; background: #fff; }
+        .summary-right p { margin: 8px 0; color: #4a5568; }
+        .summary-underline { padding: 0 8px; border-bottom: 2px solid #cbd5e0; }
+        /* 自主评价样式 */
+        .self-eval { border: 2px solid #f6e05e; background: #fffaf0; border-radius: 12px; padding: 16px; margin-top: 24px; }
+        .self-title { font-weight: 700; color: #b7791f; margin-bottom: 10px; text-align: center; }
+        .self-body { display: grid; gap: 10px; padding: 10px 16px; }
+        .self-item { display: block; margin-bottom: 15px; }
+        .self-item label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .stars { display: flex; gap: 5px; }
+        .star { font-size: 24px; color: #e2e8f0; cursor: pointer; transition: color 0.2s; }
+        .star.active { color: #f6e05e; }
+        .final-actions { display: flex; justify-content: center; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>从数据到编码</h1>
+            <div class="subtitle">关卡二：眼明心亮，探寻方式</div>
+        </header>
+        <div class="toolbar">
+            <button class="btn btn-outline" id="back">返回上一关</button>
+            <div class="btn btn-primary btn-disabled" id="enter-next">进入第三关</div>
+        </div>
+
+        <section class="section">
+            <h2>探究者：观察编码，同桌交流编码是用什么来表示的？</h2>
+            <div class="grid" id="cards"></div>
+            <div class="actions">
+                <button class="btn btn-primary" id="submit-all">提交答案</button>
+            </div>
+            
+                </div>
+            </div>
+
+            <!-- 自主评价 -->
+            <div class="self-eval">
+                <div class="self-title">自主评价</div>
+                <div class="self-body">
+                    <div class="self-item">
+                        <label>能发现编码的呈现方式</label>
+                        <div class="stars" id="eval-stars-find">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
+                    </div>
+                    <div class="self-item">
+                        <label>我会提炼小结知识</label>
+                        <div class="stars" id="eval-stars-summarize">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="final-actions">
+                <button class="btn btn-primary btn-disabled" id="enter-next-bottom">进入第三关</button>
+            </div>
+        </section>
+
+        <footer>
+            <p>关注微信公众号"浙大教科附属沈括小学"获取更多资料</p>
+        </footer>
+    </div>
+
+    <script>
+        // 返回上一关（第一关第2页）
+        document.getElementById('back').addEventListener('click', function(){
+            window.location.href = 'level2.html';
+        });
+
+        // 题目数据：图片 + 正确答案（支持多个，顺序无关）
+        const items = [
+            { id: 1, title: '班牌号', image: 'https://lf-code-agent.coze.cn/obj/x-ai-cn/279402018306/attachment/2_20251009082646.png', correct: ['文字','数字'] },
+            { id: 2, title: '身份证号', image: 'https://lf-code-agent.coze.cn/obj/x-ai-cn/279402018306/attachment/6_20251009082104.png', correct: ['数字'] },
+            { id: 3, title: '书籍编号', image: 'https://lf-code-agent.coze.cn/obj/x-ai-cn/279402018306/attachment/4_20251009082105.jpg', correct: ['字母','数字'] },
+            { id: 4, title: '车牌号', image: 'https://lf-code-agent.coze.cn/obj/x-ai-cn/279402018306/attachment/9_20251009082103.jpg', correct: ['文字','字母','数字'] },
+            { id: 5, title: '书本条形码', image: 'https://lf-code-agent.coze.cn/obj/x-ai-cn/279402018306/attachment/5_20251009082105.jpg', correct: ['数字'] },
+            { id: 6, title: '植物二维码', image: 'https://lf-code-agent.coze.cn/obj/x-ai-cn/279402018306/attachment/8_20251009082106.jpg', correct: ['形状'] },
+        ];
+
+        // 所有可能的选项
+        const allOptions = ['文字', '字母', '数字', '形状'];
+
+        // 同义词归一化
+        const synonyms = {
+            '汉字': '文字', '文字': '文字', '字': '文字',
+            '英文': '字母', '字母': '字母', '英文字母': '字母',
+            '数字': '数字', '数': '数字',
+            '形状': '形状', '图形': '形状', '方块': '形状'
+        };
+
+        const cardsEl = document.getElementById('cards');
+        const submitAllBtn = document.getElementById('submit-all');
+        const enterNextBtn = document.getElementById('enter-next');
+        const enterNextBottomBtn = document.getElementById('enter-next-bottom');
+
+        function render(){
+            cardsEl.innerHTML = '';
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.id = `card-${item.id}`;
+
+                const img = document.createElement('img');
+                img.className = 'code-img';
+                img.src = item.image; img.alt = item.title;
+
+                
+
+                // 创建选项容器
+                const optionsContainer = document.createElement('div');
+                optionsContainer.className = 'options-container';
+                optionsContainer.style.marginTop = '10px';
+
+                // 从 localStorage 加载已保存的答案
+                const savedAnswers = JSON.parse(localStorage.getItem(`level2_item_answers_${item.id}`) || '[]');
+
+                // 为每个可能的选项创建复选框
+                allOptions.forEach(option => {
+                    const optionWrapper = document.createElement('div');
+                    optionWrapper.style.display = 'flex';
+                    optionWrapper.style.alignItems = 'center';
+                    optionWrapper.style.marginBottom = '5px';
+
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.value = option;
+                    checkbox.id = `option-${item.id}-${option}`;
+                    checkbox.dataset.itemId = item.id;
+                    checkbox.style.marginRight = '8px';
+                    // 设置初始选中状态
+                    if (savedAnswers.includes(option)) {
+                        checkbox.checked = true;
+                    }
+
+                    const label = document.createElement('label');
+                    label.htmlFor = `option-${item.id}-${option}`;
+                    label.textContent = option;
+                    label.style.cursor = 'pointer';
+
+                    optionWrapper.appendChild(checkbox);
+                    optionWrapper.appendChild(label);
+                    optionsContainer.appendChild(optionWrapper);
+
+                    // 添加事件监听器
+                    checkbox.addEventListener('change', () => {
+                        const currentSelections = getSelectedOptions(item.id);
+                        localStorage.setItem(`level2_item_answers_${item.id}`, JSON.stringify(currentSelections));
+                        validateOne(item.id);
+                    });
+                });
+
+                const inputRow = document.createElement('div');
+                inputRow.className = 'input-row';
+                const check = document.createElement('div');
+                check.className = 'check';
+                check.textContent = '✓';
+                const hint = document.createElement('div');
+                hint.className = 'hint';
+                hint.textContent = '请选择所有正确的答案';
+
+                inputRow.appendChild(check);
+                card.appendChild(img);
+                card.appendChild(optionsContainer);
+                card.appendChild(inputRow);
+                card.appendChild(hint);
+                cardsEl.appendChild(card);
+            });
+
+            
+        }
+
+        function normalizeToken(token){
+            const t = token.trim();
+            return synonyms[t] || t;
+        }
+
+        function getSelectedOptions(id){
+            const checkboxes = document.querySelectorAll(`input[type="checkbox"][data-item-id="${id}"]`);
+            return Array.from(checkboxes)
+                .filter(checkbox => checkbox.checked)
+                .map(checkbox => normalizeToken(checkbox.value));
+        }
+
+        function isCorrect(id){
+            const item = items.find(i => i.id === id);
+            const selectedOptions = getSelectedOptions(id);
+            const expected = new Set(item.correct.map(normalizeToken));
+            
+            // 检查选中的选项数量是否与正确答案数量一致
+            if (selectedOptions.length !== expected.size) return false;
+            
+            // 检查每个选中的选项是否都在正确答案中
+            for (const option of selectedOptions) {
+                if (!expected.has(option)) return false;
+            }
+            
+            return true;
+        }
+
+        function validateOne(id){
+            const card = document.getElementById(`card-${id}`);
+            if (isCorrect(id)) card.classList.add('correct'); else card.classList.remove('correct');
+            validateAll();
+        }
+
+        function setNextEnabled(enabled){
+            [enterNextBtn, enterNextBottomBtn].forEach(btn => {
+                if (!btn) return;
+                btn.classList.toggle('btn-disabled', !enabled);
+            });
+        }
+
+        function validateAll(){
+            const allCorrect = items.every(i => isCorrect(i.id));
+            setNextEnabled(allCorrect);
+        }
+
+        submitAllBtn.addEventListener('click', validateAll);
+        enterNextBtn.addEventListener('click', function(){
+            if (this.classList.contains('btn-disabled')) return;
+            window.location.href = 'level3.html';
+        });
+
+        enterNextBottomBtn.addEventListener('click', function(){
+            if (this.classList.contains('btn-disabled')) return;
+            window.location.href = 'level3.html';
+        });
+
+        document.addEventListener('DOMContentLoaded', function(){
+            render();
+            // 初始化星级评价
+            initStarEvaluation('eval-stars-find', 'level2_eval_find');
+            initStarEvaluation('eval-stars-summarize', 'level2_eval_summarize');
+        });
+
+        function initStarEvaluation(containerId, storageKey) {
+            const starContainer = document.getElementById(containerId);
+            if (!starContainer) return;
+
+            const stars = starContainer.querySelectorAll('.star');
+            let currentRating = parseInt(localStorage.getItem(storageKey) || '0');
+
+            function updateStars(rating) {
+                stars.forEach(star => {
+                    if (parseInt(star.dataset.value) <= rating) {
+                        star.classList.add('active');
+                    } else {
+                        star.classList.remove('active');
+                    }
+                });
+            }
+
+            stars.forEach(star => {
+                star.addEventListener('click', function() {
+                    currentRating = parseInt(this.dataset.value);
+                    localStorage.setItem(storageKey, currentRating);
+                    updateStars(currentRating);
+                });
+            });
+
+            updateStars(currentRating);
+        }
+    </script>
+</body>
+</html>

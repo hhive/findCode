@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>从数据到编码</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Microsoft YaHei", sans-serif;
+            /* background: url('https://lf-code-agent.coze.cn/obj/x-ai-cn/279402018306/attachment/1_20251009082106.jpg') no-repeat center center / cover; */
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+            position: relative;
+        }
+        .header-info {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background-color: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            font-size: 14px;
+        }
+        .header-info div {
+            color: #4a90e2;
+        }
+        .main-content {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 40px 60px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 800px;
+            position: relative;
+            border: 5px solid #8B4513; /* Brown border */
+            border-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><path d="M0,0 L100,0 L100,100 L0,100 L0,0 Z M5,5 L5,95 L95,95 L95,5 L5,5 Z" fill="%238B4513" stroke="%238B4513" stroke-width="2"/></svg>') 5 stretch;
+            border-image-slice: 5;
+        }
+        .main-content::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border: 2px dotted #D2B48C; /* Light brown dotted border */
+            border-radius: 25px;
+            pointer-events: none;
+        }
+        h1 {
+            font-size: 32px;
+            color: #4a90e2;
+            margin-bottom: 20px;
+        }
+        .recruitment-title {
+            font-size: 48px;
+            font-weight: bold;
+            color: #FFD700; /* Gold color */
+            text-shadow: 4px 4px 0 #FFA500, 6px 6px 0 #FF8C00; /* Orange shadow */
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+            position: relative;
+            display: inline-block;
+        }
+        .recruitment-title::before, .recruitment-title::after {
+            content: '“';
+            position: absolute;
+            font-size: 60px;
+            top: -10px;
+            color: #FFA500;
+        }
+        .recruitment-title::before {
+            left: -40px;
+        }
+        .recruitment-title::after {
+            content: '”';
+            right: -40px;
+        }
+        .recruitment-text {
+            font-size: 20px;
+            line-height: 1.8;
+            color: #555;
+            text-align: left;
+            margin-bottom: 40px;
+        }
+        .recruitment-text strong {
+            color: #e74c3c;
+        }
+        .start-button {
+            background-color: #28a745; /* Green */
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 22px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .start-button:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-info">
+        <div>课名《从数据到编码》</div>
+        <div>课次:小学信息科技·四年级(上)·第10课设计</div>
+    </div>
+    <div class="main-content">
+        <h1>第10课《从数据到编码》</h1>
+        <div class="recruitment-title">编码小能手招募令</div>
+        <p class="recruitment-text">
+            学校需要编码小能手，来给学校里的事物进行编码，便于学校<strong style="color: #e74c3c;">有序地管理</strong>。今天我们要招募“编码小能手”。如果你能够成功闯关三次，并通过测评，就能获得一张珍贵的编码小能手证书。
+        </p>
+        <button class="start-button" id="startButton">开始挑战</button>
+    </div>
+
+    <script>
+        document.getElementById('startButton').addEventListener('click', function() {
+            window.location.href = 'level1_page1.html'; // 跳转到第一关
+        });
+    </script>
+</body>
+</html>

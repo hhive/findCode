@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>从数据到编码 - 编码分类</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Microsoft YaHei", sans-serif; }
+        body { background-color: #f0f7ff; color: #333; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background-color: white; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); overflow: hidden; }
+        header { background: linear-gradient(135deg, #4a90e2, #63b3ed); color: white; padding: 20px 30px; text-align: center; }
+        h1 { font-size: 26px; margin-bottom: 10px; }
+        .subtitle { font-size: 18px; opacity: 0.9; }
+        .toolbar { display: flex; justify-content: space-between; padding: 12px 20px; border-bottom: 1px solid #e2e8f0; }
+        .btn { padding: 10px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .btn-primary { background: linear-gradient(135deg, #4a90e2, #63b3ed); color: #fff; }
+        .btn-outline { background: #fff; border: 1px solid #cbd5e0; }
+        .section { margin: 20px; padding: 20px; background-color: #f7fafc; border-radius: 10px; border: 1px solid #e2e8f0; }
+        .section h2 { color: #2d3748; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; }
+        .tokens { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+        .token { background-color: #ffffff; border: 1px solid #cbd5e0; border-radius: 8px; padding: 8px 12px; cursor: grab; user-select: none; }
+        .categories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 10px; }
+        .drop-zone { background-color: #eaf2ff; border: 2px solid #4a90e2; border-radius: 10px; min-height: 160px; padding: 12px; }
+        .category-title { background-color: #4a90e2; color: #fff; font-weight: 600; text-align: center; padding: 8px 0; border-radius: 8px 8px 0 0; margin: -12px -12px 12px -12px; }
+        .actions { display: flex; justify-content: center; gap: 16px; margin-top: 18px; }
+        .btn-disabled { opacity: 0.6; pointer-events: none; }
+        footer { text-align: center; padding: 20px; margin-top: 30px; color: #718096; border-top: 1px solid #e2e8f0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>从数据到编码</h1>
+            <div class="subtitle">编码分类</div>
+        </header>
+        <div class="toolbar">
+            <button class="btn btn-outline" id="back">返回上一关</button>
+            <div></div>
+        </div>
+
+        <section class="section">
+            <h2>编码分类：请将下列编码拖拽到对应的分类框中。</h2>
+            <div class="tokens" id="tokens"></div>
+            <div class="categories">
+                <div class="drop-zone" id="zone-human" data-cat="human">
+                    <div class="category-title">人</div>
+                </div>
+                <div class="drop-zone" id="zone-object" data-cat="object">
+                    <div class="category-title">物</div>
+                </div>
+                <div class="drop-zone" id="zone-location" data-cat="location">
+                    <div class="category-title">位置</div>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" id="submit-dnd">提交答案</button>
+                <button class="btn btn-primary btn-disabled" id="enter-next">进入第二关</button>
+            </div>
+        </section>
+
+        <footer>
+            <p>关注微信公众号"浙大教科附属沈括小学"获取更多资料</p>
+        </footer>
+    </div>
+
+    <script>
+        // 返回上一关
+        document.getElementById('back').addEventListener('click', function(){
+            window.location.href = 'index.html';
+        });
+
+        // 初始化拖拽项
+        const tokensEl = document.getElementById('tokens');
+        const submitBtn = document.getElementById('submit-dnd');
+        const enterNextBtn = document.getElementById('enter-next');
+        const dndItems = [
+            '书本条形码', '身份证号', '经纬度编码', '书籍编号', '车牌号', '班牌号', '植物二维码', '学号', '校牌号'
+        ];
+        const correctMap = {
+            human: ['身份证号', '学号'],
+            object: ['书本条形码', '书籍编号', '车牌号', '班牌号', '植物二维码', '校牌号'],
+            location: ['经纬度编码']
+        };
+
+        function initDnd(){
+            tokensEl.innerHTML = '';
+            dndItems.forEach((name, idx) => {
+                const t = document.createElement('div');
+                t.className = 'token';
+                t.textContent = name;
+                t.draggable = true;
+                t.id = `token-${idx}`;
+                t.addEventListener('dragstart', e => {
+                    e.dataTransfer.setData('text/plain', t.id);
+                });
+                tokensEl.appendChild(t);
+            });
+            document.querySelectorAll('.drop-zone').forEach(zone => {
+                zone.addEventListener('dragover', e => e.preventDefault());
+                zone.addEventListener('drop', e => {
+                    e.preventDefault();
+                    const id = e.dataTransfer.getData('text/plain');
+                    const el = document.getElementById(id);
+                    if (el) zone.appendChild(el);
+                });
+            });
+        }
+
+        function arraysEqual(aSet, bSet){
+            if (aSet.size !== bSet.size) return false;
+            for(const v of aSet) if(!bSet.has(v)) return false;
+            return true;
+        }
+
+        submitBtn.addEventListener('click', function(){
+            const getNames = (zoneId) => Array.from(document.querySelectorAll(`#${zoneId} .token`)).map(el => el.textContent);
+            const human = getNames('zone-human');
+            const object = getNames('zone-object');
+            const location = getNames('zone-location');
+            const correct =
+                arraysEqual(new Set(human), new Set(correctMap.human)) &&
+                arraysEqual(new Set(object), new Set(correctMap.object)) &&
+                arraysEqual(new Set(location), new Set(correctMap.location));
+            if (correct){
+                alert('答案正确！你可以进入第二关。');
+                enterNextBtn.classList.remove('btn-disabled');
+            } else {
+                alert('还有分类不正确，请继续调整。');
+                enterNextBtn.classList.add('btn-disabled');
+            }
+        });
+
+        enterNextBtn.addEventListener('click', function(){
+            if (this.classList.contains('btn-disabled')) return;
+            window.location.href = 'level2.html';
+        });
+
+        document.addEventListener('DOMContentLoaded', initDnd);
+    </script>
+</body>
+</html>
